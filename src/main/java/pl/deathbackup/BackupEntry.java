@@ -24,7 +24,7 @@ public class BackupEntry {
     public boolean claimed;
     /** Nick administratora, ktory nadal backup. */
     public String grantedBy = "";
-    /** Backup wystawiony do nadania, czeka na potwierdzenie przez osobe z komendy.backup.verify. */
+    /** Backup wystawiony do nadania, czeka na potwierdzenie przez osobe z backup.verify. */
     public boolean pendingVerify;
 
     // --- historia akcji (kto co zrobil) ---

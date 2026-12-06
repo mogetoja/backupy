@@ -5,7 +5,7 @@
 discord-webhook: ""
 
 # Informacje o nadaniach, odbiorach i weryfikacjach backupow widza na czacie tylko osoby
-# z uprawnieniem komendy.backup.alerts (nie ma juz ogloszen dla wszystkich graczy).
+# z uprawnieniem backup.alerts (nie ma juz ogloszen dla wszystkich graczy).
 
 # Gdy gracz ODBIERZE backup, usuwa oryginalne itemy z tej smierci (gracze online, skrzynie,
 # itemy na ziemi; gracze offline i niezaladowane chunki - przy wejsciu / zaladowaniu).

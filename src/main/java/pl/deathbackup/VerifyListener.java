@@ -6,7 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-/** Przypomina osobom z komendy.backup.verify o backupach czekajacych na weryfikacje. */
+/** Przypomina osobom z backup.verify o backupach czekajacych na weryfikacje. */
 public class VerifyListener implements Listener {
 
     private final DeathBackupPlugin plugin;

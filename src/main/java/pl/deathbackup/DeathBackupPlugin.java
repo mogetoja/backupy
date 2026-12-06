@@ -23,47 +23,47 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
 
     // --- komendy ---
     /** /backup <nick> - otwarcie menu backupow gracza. */
-    public static final String PERM_GIVE = "komendy.backup.give";
+    public static final String PERM_GIVE = "backup.give";
     /** Nadawanie backupu (LPM w menu /backup). */
-    public static final String PERM_GIVE_GRANT = "komendy.backup.give.grant";
+    public static final String PERM_GIVE_GRANT = "backup.give.grant";
     /** Cofanie nadania (Shift+LPM w menu /backup). */
-    public static final String PERM_GIVE_REVOKE = "komendy.backup.give.revoke";
+    public static final String PERM_GIVE_REVOKE = "backup.give.revoke";
     /** Podglad zawartosci w menu /backup. */
-    public static final String PERM_GIVE_PREVIEW = "komendy.backup.give.preview";
+    public static final String PERM_GIVE_PREVIEW = "backup.give.preview";
 
     /** /backup-odbierz - odbieranie nadanych backupow. */
-    public static final String PERM_CLAIM = "komendy.backup.claim";
+    public static final String PERM_CLAIM = "backup.claim";
     /** Podglad zawartosci w menu /backup-odbierz. */
-    public static final String PERM_CLAIM_PREVIEW = "komendy.backup.claim.preview";
+    public static final String PERM_CLAIM_PREVIEW = "backup.claim.preview";
 
     /** /backup-verify - otwarcie okienka weryfikacji. */
-    public static final String PERM_VERIFY = "komendy.backup.verify";
+    public static final String PERM_VERIFY = "backup.verify";
     /** Potwierdzanie backupow w /backup-verify. */
-    public static final String PERM_VERIFY_APPROVE = "komendy.backup.verify.approve";
+    public static final String PERM_VERIFY_APPROVE = "backup.verify.approve";
     /** Odrzucanie backupow w /backup-verify. */
-    public static final String PERM_VERIFY_REJECT = "komendy.backup.verify.reject";
+    public static final String PERM_VERIFY_REJECT = "backup.verify.reject";
     /** Podglad zawartosci w /backup-verify. */
-    public static final String PERM_VERIFY_PREVIEW = "komendy.backup.verify.preview";
+    public static final String PERM_VERIFY_PREVIEW = "backup.verify.preview";
     /** Backupy nadawane przez te osobe nie wymagaja weryfikacji. */
-    public static final String PERM_BYPASS = "komendy.backup.verify.bypass";
+    public static final String PERM_BYPASS = "backup.verify.bypass";
     /** Klikalne powiadomienia i przypomnienie po wejsciu o backupach do weryfikacji. */
-    public static final String PERM_VERIFY_NOTIFY = "komendy.backup.verify.notify";
+    public static final String PERM_VERIFY_NOTIFY = "backup.verify.notify";
 
     /** /backup-history <nick> - historia backupow gracza (kto nadal, zweryfikowal, wyslal do weryfikacji). */
-    public static final String PERM_HISTORY = "komendy.backup.history";
+    public static final String PERM_HISTORY = "backup.history";
 
-    // --- powiadomienia na czacie (komendy.backup.alerts = wszystkie trzy) ---
-    public static final String PERM_ALERTS_GRANT = "komendy.backup.alerts.grant";
-    public static final String PERM_ALERTS_CLAIM = "komendy.backup.alerts.claim";
-    public static final String PERM_ALERTS_VERIFY = "komendy.backup.alerts.verify";
+    // --- powiadomienia na czacie (backup.alerts = wszystkie trzy) ---
+    public static final String PERM_ALERTS_GRANT = "backup.alerts.grant";
+    public static final String PERM_ALERTS_CLAIM = "backup.alerts.claim";
+    public static final String PERM_ALERTS_VERIFY = "backup.alerts.verify";
 
     // --- gracz ---
     /** Boss bar "Masz do odebrania backup". */
-    public static final String PERM_BAR = "komendy.backup.bar";
+    public static final String PERM_BAR = "backup.bar";
     /** Smierci gracza sa zapisywane jako backupy. */
-    public static final String PERM_RECORD = "komendy.backup.record";
+    public static final String PERM_RECORD = "backup.record";
     /** Wiadomosc o usunieciu przedmiotow z ekwipunku po odebraniu backupu przez gracza. */
-    public static final String PERM_REMOVAL_NOTICE = "komendy.backup.removalnotice";
+    public static final String PERM_REMOVAL_NOTICE = "backup.removalnotice";
 
     private BackupManager manager;
     private BarManager bars;
@@ -195,7 +195,7 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
         DiscordLog.claim(this, player, admin, entry.verifiedBy);
     }
 
-    /** Backup czeka na weryfikacje: osoby z komendy.backup.verify dostaja klikalna wiadomosc. */
+    /** Backup czeka na weryfikacje: osoby z backup.verify dostaja klikalna wiadomosc. */
     public void announcePending(String requester, String player, BackupEntry entry) {
         String msg = PREFIX + "§eAdministrator §c" + requester + " §ewystawil backup dla gracza §a" + player
                 + " §edo weryfikacji.";

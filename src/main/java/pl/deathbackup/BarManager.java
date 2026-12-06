@@ -18,7 +18,7 @@ import java.util.UUID;
 public class BarManager implements Listener {
 
     private static final String TITLE =
-            "§a§lMasz do odebrania backup §r§7aby odebrac wpisz §e/odbierzbackup";
+            "§a§lMasz do odebrania backup §r§7aby odebrac wpisz §e/backup-odbierz";
 
     private final DeathBackupPlugin plugin;
     private final Map<UUID, BossBar> bars = new HashMap<>();

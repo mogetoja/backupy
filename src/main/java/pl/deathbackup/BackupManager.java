@@ -126,6 +126,7 @@ public class BackupManager {
                 entry.grantedBy = s.getString("grantedBy", "");
                 entry.pendingVerify = s.getBoolean("pendingVerify");
                 entry.verifiedBy = s.getString("verifiedBy", "");
+                entry.history.addAll(s.getStringList("history"));
                 list.add(entry);
             } catch (NumberFormatException ex) {
                 plugin.getLogger().warning("Pominieto uszkodzony wpis " + key + " w " + f.getName());
@@ -155,6 +156,7 @@ public class BackupManager {
             cfg.set(p + "grantedBy", e.grantedBy);
             cfg.set(p + "pendingVerify", e.pendingVerify);
             cfg.set(p + "verifiedBy", e.verifiedBy);
+            cfg.set(p + "history", e.history);
             for (Map.Entry<Integer, ItemStack> it : e.items.entrySet()) {
                 cfg.set(p + "items." + it.getKey(), it.getValue());
             }
@@ -219,6 +221,7 @@ public class BackupManager {
         }
 
         e.claimed = true;
+        e.log(BackupEntry.CLAIMED, p.getName());
         save(p.getUniqueId());
         plugin.bars().refresh(p.getUniqueId()); // dopiero po oznaczeniu jako odebrany
         plugin.announceClaim(p.getName(), e.grantedBy, e);

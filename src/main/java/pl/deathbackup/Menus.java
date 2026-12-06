@@ -17,7 +17,7 @@ import java.util.UUID;
 /** Budowanie menu (lista backupow + podglad zawartosci). */
 public final class Menus {
 
-    public enum Mode { ADMIN, CLAIM, VERIFY }
+    public enum Mode { ADMIN, CLAIM, VERIFY, HISTORY }
 
     public static final int SLOT_BACK = 45;
     public static final int SLOT_ACTION = 53;
@@ -160,6 +160,88 @@ public final class Menus {
         return named(mat, "§6" + formatDate(e.time), lore.toArray(new String[0]));
     }
 
+    // ------------------------------------------------------------ historia
+
+    /** Historia backupow gracza: status oraz kto wyslal do weryfikacji / zweryfikowal / nadal / odebral. */
+    public static void openHistory(DeathBackupPlugin plugin, Player viewer, UUID target, String targetName) {
+        List<BackupEntry> all = plugin.manager().get(target);
+
+        ListHolder holder = new ListHolder(target, targetName, Mode.HISTORY);
+        Inventory inv = Bukkit.createInventory(holder, 54,
+                "§8Historia: §c" + targetName + " §8(" + all.size() + "/" + BackupManager.MAX + ")");
+        holder.inv = inv;
+
+        for (int i = 0; i < all.size() && i < BackupManager.MAX; i++) {
+            inv.setItem(i, historyIcon(all.get(i)));
+        }
+
+        if (all.isEmpty()) {
+            inv.setItem(22, named(Material.BARRIER, "§cBrak historii",
+                    "§7Ten gracz nie ma zapisanych smierci."));
+        }
+
+        ItemStack filler = named(Material.BLACK_STAINED_GLASS_PANE, " ");
+        for (int s = 50; s <= 52; s++) inv.setItem(s, filler);
+        inv.setItem(53, named(Material.BOOK, "§eHistoria backupow",
+                "§7Ostatnie §f" + BackupManager.MAX + " §7smierci gracza.",
+                "§7Najnowsza jest na poczatku.",
+                " ",
+                "§7Przy kazdym backupie widac, kto go",
+                "§7wyslal do weryfikacji, zweryfikowal,",
+                "§7nadal i czy gracz go odebral."));
+
+        viewer.openInventory(inv);
+    }
+
+    private static ItemStack historyIcon(BackupEntry e) {
+        Material mat;
+        String status;
+        if (e.claimed) {
+            mat = Material.GRAY_SHULKER_BOX;
+            status = "§8Odebrany przez gracza";
+        } else if (e.pendingVerify) {
+            mat = Material.YELLOW_SHULKER_BOX;
+            status = "§eCzeka na weryfikacje";
+        } else if (e.granted) {
+            mat = Material.LIME_SHULKER_BOX;
+            status = "§aNadany - czeka na odbior";
+        } else {
+            mat = Material.CHEST;
+            status = "§7Nie nadany";
+        }
+
+        List<String> lore = new ArrayList<>();
+        lore.add("§7Status: " + status);
+        lore.add("§7Przyczyna: §f" + e.cause);
+        lore.add("§7Przedmioty: §f" + e.stackCount() + " slotow §8(" + e.itemCount() + " szt.)");
+        lore.add("§7XP: §f" + XpUtil.levelFor(e.xp) + " lvl §8(" + e.xp + " pkt)");
+        lore.add(" ");
+
+        boolean any = false;
+        any |= who(lore, "Wyslal do weryfikacji", e.last(BackupEntry.SENT));
+        any |= who(lore, "Zweryfikowal", e.last(BackupEntry.VERIFIED));
+        any |= who(lore, "Odrzucil", e.last(BackupEntry.REJECTED));
+        any |= who(lore, "Nadal", e.last(BackupEntry.GRANTED));
+        any |= who(lore, "Cofnal nadanie", e.last(BackupEntry.REVOKED));
+        any |= who(lore, "Odebral", e.last(BackupEntry.CLAIMED));
+        if (!any) lore.add("§8Brak akcji - backup nie byl nadawany.");
+
+        return named(mat, "§6" + formatDate(e.time), lore.toArray(new String[0]));
+    }
+
+    private static boolean who(List<String> lore, String label, String[] ev) {
+        if (ev == null) return false;
+        String nick = ev[0].isBlank() ? "?" : ev[0];
+        String when;
+        try {
+            when = formatDate(Long.parseLong(ev[1]));
+        } catch (NumberFormatException ex) {
+            when = "?";
+        }
+        lore.add("§7" + label + ": §f" + nick + " §8(" + when + ")");
+        return true;
+    }
+
     // ------------------------------------------------------------ weryfikacja
 
     /** Male okienko (jak pojedyncza skrzynia) z backupami czekajacymi na potwierdzenie. */
@@ -250,7 +332,7 @@ public final class Menus {
                 boolean bypass = viewer.hasPermission(DeathBackupPlugin.PERM_BYPASS);
                 inv.setItem(SLOT_ACTION, named(Material.LIME_DYE,
                         bypass ? "§aNadaj ten backup graczowi" : "§aWyslij backup do weryfikacji",
-                        bypass ? "§7Gracz §f" + targetName + " §7odbierze go przez §e/odbierzbackup"
+                        bypass ? "§7Gracz §f" + targetName + " §7odbierze go przez §e/backup-odbierz"
                                 : "§7Gracz odbierze go dopiero po potwierdzeniu przez administracje."));
             }
         } else {

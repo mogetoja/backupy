@@ -5,18 +5,22 @@ api-version: '1.21'
 description: Backup itemow i XP z ostatnich smierci graczy.
 
 commands:
-  nadajbackup:
+  backup:
     description: Menu backupow smierci gracza (administracja)
-    usage: /nadajbackup <gracz>
+    usage: /backup <nick>
     permission: komendy.backup.give
-  odbierzbackup:
+  backup-odbierz:
     description: Odbierz backup nadany przez administratora
-    usage: /odbierzbackup
+    usage: /backup-odbierz
     permission: komendy.backup.claim
   backup-verify:
     description: Weryfikacja backupow czekajacych na potwierdzenie (administracja)
     usage: /backup-verify
     permission: komendy.backup.verify
+  backup-history:
+    description: Historia backupow gracza (kto nadal, zweryfikowal, wyslal do weryfikacji)
+    usage: /backup-history <nick>
+    permission: komendy.backup.history
 
 permissions:
   komendy.backup.*:
@@ -35,14 +39,15 @@ permissions:
       komendy.backup.verify.preview: true
       komendy.backup.verify.bypass: true
       komendy.backup.verify.notify: true
+      komendy.backup.history: true
       komendy.backup.alerts: true
       komendy.backup.bar: true
       komendy.backup.record: true
       komendy.backup.removalnotice: true
 
-  # --- /nadajbackup ---
+  # --- /backup ---
   komendy.backup.give:
-    description: Komenda /nadajbackup - otwarcie menu backupow gracza
+    description: Komenda /backup - otwarcie menu backupow gracza
     default: op
   komendy.backup.give.grant:
     description: Nadawanie backupu w menu (LPM) - lub wyslanie do weryfikacji
@@ -51,15 +56,15 @@ permissions:
     description: Cofanie nadania backupu w menu (Shift+LPM)
     default: op
   komendy.backup.give.preview:
-    description: Podglad zawartosci backupu w menu /nadajbackup (PPM)
+    description: Podglad zawartosci backupu w menu /backup (PPM)
     default: op
 
-  # --- /odbierzbackup ---
+  # --- /backup-odbierz ---
   komendy.backup.claim:
-    description: Komenda /odbierzbackup - odbieranie nadanych backupow
+    description: Komenda /backup-odbierz - odbieranie nadanych backupow
     default: true
   komendy.backup.claim.preview:
-    description: Podglad zawartosci backupu w menu /odbierzbackup (PPM)
+    description: Podglad zawartosci backupu w menu /backup-odbierz (PPM)
     default: true
 
   # --- /backup-verify ---
@@ -80,6 +85,11 @@ permissions:
     default: op
   komendy.backup.verify.notify:
     description: Klikalne powiadomienia i przypomnienie po wejsciu o backupach do weryfikacji
+    default: op
+
+  # --- /backup-history ---
+  komendy.backup.history:
+    description: Komenda /backup-history - historia backupow gracza
     default: op
 
   # --- powiadomienia na czacie ---

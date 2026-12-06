@@ -2,6 +2,8 @@ package pl.deathbackup;
 
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /** Jeden zapisany backup smierci gracza. */
@@ -24,6 +26,31 @@ public class BackupEntry {
     public String grantedBy = "";
     /** Backup wystawiony do nadania, czeka na potwierdzenie przez osobe z komendy.backup.verify. */
     public boolean pendingVerify;
+
+    // --- historia akcji (kto co zrobil) ---
+    public static final String SENT = "SENT";           // wyslal do weryfikacji
+    public static final String VERIFIED = "VERIFIED";   // zweryfikowal
+    public static final String REJECTED = "REJECTED";   // odrzucil
+    public static final String GRANTED = "GRANTED";     // nadal
+    public static final String REVOKED = "REVOKED";     // cofnal nadanie
+    public static final String CLAIMED = "CLAIMED";     // odebral
+
+    /** Wpisy "TYP|nick|czas". */
+    public final List<String> history = new ArrayList<>();
+
+    public void log(String type, String actor) {
+        history.add(type + "|" + (actor == null ? "" : actor) + "|" + System.currentTimeMillis());
+        while (history.size() > 40) history.remove(0);
+    }
+
+    /** Ostatni wpis danego typu jako {nick, czas} albo null. */
+    public String[] last(String type) {
+        for (int i = history.size() - 1; i >= 0; i--) {
+            String[] part = history.get(i).split("\\|", 3);
+            if (part.length == 3 && part[0].equals(type)) return new String[]{part[1], part[2]};
+        }
+        return null;
+    }
     /** Nick osoby, ktora potwierdzila backup. */
     public String verifiedBy = "";
 

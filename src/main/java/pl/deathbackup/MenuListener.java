@@ -44,6 +44,7 @@ public class MenuListener implements Listener {
 
         if (holder instanceof Menus.ListHolder lh) {
             if (!allowed(p, lh.mode, lh.target)) return;
+            if (lh.mode == Menus.Mode.HISTORY) return; // historia jest tylko do odczytu
             if (lh.mode == Menus.Mode.VERIFY) {
                 handleVerifyList(p, lh, e.getSlot(), e.getClick());
             } else {
@@ -60,6 +61,7 @@ public class MenuListener implements Listener {
             case ADMIN -> p.hasPermission(DeathBackupPlugin.PERM_GIVE);
             case VERIFY -> p.hasPermission(DeathBackupPlugin.PERM_VERIFY);
             case CLAIM -> p.getUniqueId().equals(target) && p.hasPermission(DeathBackupPlugin.PERM_CLAIM);
+            case HISTORY -> p.hasPermission(DeathBackupPlugin.PERM_HISTORY);
         };
         if (!ok) {
             Bukkit.getScheduler().runTask(plugin, p::closeInventory);
@@ -74,7 +76,7 @@ public class MenuListener implements Listener {
         return false;
     }
 
-    // ------------------------------------------------------------ /nadajbackup i /odbierzbackup
+    // ------------------------------------------------------------ /backup i /backup-odbierz
 
     private void handleList(Player p, Menus.ListHolder h, int slot, ClickType click) {
         if (slot < 0 || slot >= BackupManager.MAX) return;
@@ -137,6 +139,7 @@ public class MenuListener implements Listener {
         entry.pendingVerify = false;
         entry.grantedBy = "";
         entry.verifiedBy = "";
+        entry.log(BackupEntry.REVOKED, admin.getName());
         plugin.manager().save(target);
         admin.sendMessage(DeathBackupPlugin.PREFIX + "§eCofnieto nadanie backupu dla §f" + name + "§e.");
         plugin.bars().refresh(target);

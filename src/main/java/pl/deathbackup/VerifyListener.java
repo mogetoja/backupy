@@ -18,7 +18,7 @@ public class VerifyListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (!p.hasPermission(DeathBackupPlugin.PERM_VERIFY_NOTIFY)) return;
+        if (!p.hasPermission(DeathBackupPlugin.PERM_VERIFY)) return;
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!p.isOnline()) return;

@@ -141,18 +141,18 @@ public final class Menus {
         lore.add(" ");
         if (mode == Mode.ADMIN) {
             boolean bypass = viewer.hasPermission(DeathBackupPlugin.PERM_BYPASS);
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_GIVE_GRANT)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_NADAJ)) {
                 lore.add(bypass ? "§eLPM §7- nadaj graczowi" : "§eLPM §7- wyslij do weryfikacji");
             }
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_GIVE_REVOKE)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_NADAJ)) {
                 lore.add("§eShift+LPM §7- cofnij nadanie");
             }
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_GIVE_PREVIEW)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_NADAJ)) {
                 lore.add("§ePPM §7- podglad zawartosci");
             }
         } else {
             lore.add("§eLPM §7- odbierz");
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_CLAIM_PREVIEW)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_ODBIERZ)) {
                 lore.add("§ePPM §7- podglad zawartosci");
             }
         }
@@ -267,9 +267,9 @@ public final class Menus {
             lore.add("§7Przedmioty: §f" + e.stackCount() + " slotow §8(" + e.itemCount() + " szt.)");
             lore.add("§7XP: §f" + XpUtil.levelFor(e.xp) + " lvl §8(" + e.xp + " pkt)");
             lore.add(" ");
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY_APPROVE)) lore.add("§aLPM §7- potwierdz");
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY_REJECT)) lore.add("§cPPM §7- odrzuc");
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY_PREVIEW)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY)) lore.add("§aLPM §7- potwierdz");
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY)) lore.add("§cPPM §7- odrzuc");
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY)) {
                 lore.add("§eShift+LPM §7- podglad zawartosci");
             }
             inv.setItem(i, named(Material.YELLOW_SHULKER_BOX,
@@ -319,16 +319,16 @@ public final class Menus {
                 "§7Poziom: §f" + XpUtil.levelFor(e.xp),
                 "§7Punkty: §f" + e.xp));
         if (mode == Mode.VERIFY) {
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY_APPROVE)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY)) {
                 inv.setItem(SLOT_ACTION, named(Material.LIME_DYE, "§aPotwierdz backup",
                         "§7Gracz §f" + targetName + " §7bedzie mogl go odebrac."));
             }
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY_REJECT)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_VERIFY)) {
                 inv.setItem(SLOT_REJECT, named(Material.RED_DYE, "§cOdrzuc backup",
                         "§7Backup nie zostanie nadany."));
             }
         } else if (mode == Mode.ADMIN) {
-            if (viewer.hasPermission(DeathBackupPlugin.PERM_GIVE_GRANT)) {
+            if (viewer.hasPermission(DeathBackupPlugin.PERM_NADAJ)) {
                 boolean bypass = viewer.hasPermission(DeathBackupPlugin.PERM_BYPASS);
                 inv.setItem(SLOT_ACTION, named(Material.LIME_DYE,
                         bypass ? "§aNadaj ten backup graczowi" : "§aWyslij backup do weryfikacji",

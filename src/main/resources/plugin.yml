@@ -8,11 +8,11 @@ commands:
   backup:
     description: Menu backupow smierci gracza (administracja)
     usage: /backup <nick>
-    permission: backup.give
+    permission: backup.nadaj
   backup-odbierz:
     description: Odbierz backup nadany przez administratora
     usage: /backup-odbierz
-    permission: backup.claim
+    permission: backup.odbierz
   backup-verify:
     description: Weryfikacja backupow czekajacych na potwierdzenie (administracja)
     usage: /backup-verify
@@ -23,100 +23,21 @@ commands:
     permission: backup.history
 
 permissions:
-  backup.*:
-    description: Wszystkie uprawnienia DeathBackup
+  backup.nadaj:
+    description: Komenda /backup - nadawanie, cofanie nadania i podglad backupow gracza
     default: op
-    children:
-      backup.give: true
-      backup.give.grant: true
-      backup.give.revoke: true
-      backup.give.preview: true
-      backup.claim: true
-      backup.claim.preview: true
-      backup.verify: true
-      backup.verify.approve: true
-      backup.verify.reject: true
-      backup.verify.preview: true
-      backup.verify.bypass: true
-      backup.verify.notify: true
-      backup.history: true
-      backup.alerts: true
-      backup.bar: true
-      backup.record: true
-      backup.removalnotice: true
-
-  # --- /backup ---
-  backup.give:
-    description: Komenda /backup - otwarcie menu backupow gracza
-    default: op
-  backup.give.grant:
-    description: Nadawanie backupu w menu (LPM) - lub wyslanie do weryfikacji
-    default: op
-  backup.give.revoke:
-    description: Cofanie nadania backupu w menu (Shift+LPM)
-    default: op
-  backup.give.preview:
-    description: Podglad zawartosci backupu w menu /backup (PPM)
-    default: op
-
-  # --- /backup-odbierz ---
-  backup.claim:
+  backup.odbierz:
     description: Komenda /backup-odbierz - odbieranie nadanych backupow
     default: true
-  backup.claim.preview:
-    description: Podglad zawartosci backupu w menu /backup-odbierz (PPM)
-    default: true
-
-  # --- /backup-verify ---
   backup.verify:
-    description: Komenda /backup-verify - otwarcie okienka weryfikacji
-    default: op
-  backup.verify.approve:
-    description: Potwierdzanie backupow w /backup-verify (LPM)
-    default: op
-  backup.verify.reject:
-    description: Odrzucanie backupow w /backup-verify (PPM)
-    default: op
-  backup.verify.preview:
-    description: Podglad zawartosci backupu w /backup-verify (Shift+LPM)
+    description: Komenda /backup-verify - potwierdzanie, odrzucanie i podglad backupow do weryfikacji
     default: op
   backup.verify.bypass:
     description: Backupy nadawane przez te osobe nie wymagaja weryfikacji
     default: op
-  backup.verify.notify:
-    description: Klikalne powiadomienia i przypomnienie po wejsciu o backupach do weryfikacji
-    default: op
-
-  # --- /backup-history ---
   backup.history:
     description: Komenda /backup-history - historia backupow gracza
     default: op
-
-  # --- powiadomienia na czacie ---
   backup.alerts:
-    description: Wszystkie powiadomienia na czacie (nadanie, odbior, weryfikacja)
+    description: Widzi na czacie informacje o nadaniach, odbiorach i weryfikacjach backupow
     default: op
-    children:
-      backup.alerts.grant: true
-      backup.alerts.claim: true
-      backup.alerts.verify: true
-  backup.alerts.grant:
-    description: Widzi na czacie, ze administrator nadal backup
-    default: op
-  backup.alerts.claim:
-    description: Widzi na czacie, ze gracz odebral backup
-    default: op
-  backup.alerts.verify:
-    description: Widzi na czacie backupy wystawione do weryfikacji, potwierdzone i odrzucone
-    default: op
-
-  # --- gracz ---
-  backup.bar:
-    description: Widzi boss bar "Masz do odebrania backup"
-    default: true
-  backup.record:
-    description: Smierci tego gracza sa zapisywane jako backupy
-    default: true
-  backup.removalnotice:
-    description: Dostaje wiadomosc o usunieciu przedmiotow z ekwipunku po odebraniu backupu przez gracza
-    default: true

@@ -36,7 +36,7 @@ public class BarManager implements Listener {
         }
 
         boolean pending = false;
-        if (!p.hasPermission(DeathBackupPlugin.PERM_BAR)) {
+        if (!p.hasPermission(DeathBackupPlugin.PERM_ODBIERZ)) {
             remove(id);
             return;
         }

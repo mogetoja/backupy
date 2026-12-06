@@ -21,12 +21,46 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
 
     public static final String PREFIX = "§8[§cBackup§8] §r";
 
-    /** Widzi /backup-verify, potwierdza i odrzuca backupy. */
+    // --- komendy ---
+    /** /nadajbackup - otwarcie menu backupow gracza. */
+    public static final String PERM_GIVE = "komendy.backup.give";
+    /** Nadawanie backupu (LPM w menu /nadajbackup). */
+    public static final String PERM_GIVE_GRANT = "komendy.backup.give.grant";
+    /** Cofanie nadania (Shift+LPM w menu /nadajbackup). */
+    public static final String PERM_GIVE_REVOKE = "komendy.backup.give.revoke";
+    /** Podglad zawartosci w menu /nadajbackup. */
+    public static final String PERM_GIVE_PREVIEW = "komendy.backup.give.preview";
+
+    /** /odbierzbackup - odbieranie nadanych backupow. */
+    public static final String PERM_CLAIM = "komendy.backup.claim";
+    /** Podglad zawartosci w menu /odbierzbackup. */
+    public static final String PERM_CLAIM_PREVIEW = "komendy.backup.claim.preview";
+
+    /** /backup-verify - otwarcie okienka weryfikacji. */
     public static final String PERM_VERIFY = "komendy.backup.verify";
+    /** Potwierdzanie backupow w /backup-verify. */
+    public static final String PERM_VERIFY_APPROVE = "komendy.backup.verify.approve";
+    /** Odrzucanie backupow w /backup-verify. */
+    public static final String PERM_VERIFY_REJECT = "komendy.backup.verify.reject";
+    /** Podglad zawartosci w /backup-verify. */
+    public static final String PERM_VERIFY_PREVIEW = "komendy.backup.verify.preview";
     /** Backupy nadawane przez te osobe nie wymagaja weryfikacji. */
     public static final String PERM_BYPASS = "komendy.backup.verify.bypass";
-    /** Widzi na czacie informacje o nadaniach, odbiorach i weryfikacjach backupow. */
-    public static final String PERM_ALERTS = "komendy.backup.alerts";
+    /** Klikalne powiadomienia i przypomnienie po wejsciu o backupach do weryfikacji. */
+    public static final String PERM_VERIFY_NOTIFY = "komendy.backup.verify.notify";
+
+    // --- powiadomienia na czacie (komendy.backup.alerts = wszystkie trzy) ---
+    public static final String PERM_ALERTS_GRANT = "komendy.backup.alerts.grant";
+    public static final String PERM_ALERTS_CLAIM = "komendy.backup.alerts.claim";
+    public static final String PERM_ALERTS_VERIFY = "komendy.backup.alerts.verify";
+
+    // --- gracz ---
+    /** Boss bar "Masz do odebrania backup". */
+    public static final String PERM_BAR = "komendy.backup.bar";
+    /** Smierci gracza sa zapisywane jako backupy. */
+    public static final String PERM_RECORD = "komendy.backup.record";
+    /** Wiadomosc o usunieciu przedmiotow z ekwipunku po odebraniu backupu przez gracza. */
+    public static final String PERM_REMOVAL_NOTICE = "komendy.backup.removalnotice";
 
     private BackupManager manager;
     private BarManager bars;
@@ -122,12 +156,12 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
         entry.verifiedBy = "";
         manager.save(target);
 
-        alerts(PREFIX + "§c" + verifier + " §fodrzucil backup gracza §a" + targetName
+        alerts(PERM_ALERTS_VERIFY, PREFIX + "§c" + verifier + " §fodrzucil backup gracza §a" + targetName
                 + " §7(wystawil: §f" + (requester == null || requester.isBlank() ? "?" : requester) + "§7)§f.");
 
         if (requester != null && !requester.isBlank() && !requester.equalsIgnoreCase(verifier)) {
             Player r = Bukkit.getPlayerExact(requester);
-            if (r != null && !r.hasPermission(PERM_ALERTS)) {
+            if (r != null && !r.hasPermission(PERM_ALERTS_VERIFY)) {
                 r.sendMessage(PREFIX + "§cTwoj backup dla gracza §a" + targetName + " §czostal odrzucony przez §f"
                         + verifier + "§c.");
             }
@@ -137,23 +171,23 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
 
     // ------------------------------------------------------------ powiadomienia
 
-    /** Wiadomosc tylko dla osob z komendy.backup.alerts (i konsoli). */
-    private void alerts(String msg) {
+    /** Wiadomosc tylko dla osob z podanym uprawnieniem (i konsoli). */
+    private void alerts(String perm, String msg) {
         for (Player pl : Bukkit.getOnlinePlayers()) {
-            if (pl.hasPermission(PERM_ALERTS)) pl.sendMessage(msg);
+            if (pl.hasPermission(perm)) pl.sendMessage(msg);
         }
         Bukkit.getConsoleSender().sendMessage(msg);
     }
 
     public void announceGrant(String admin, String player, BackupEntry entry, String verifier) {
         String extra = verifier == null || verifier.isBlank() ? "" : " §7(zweryfikowal: §f" + verifier + "§7)";
-        alerts(PREFIX + "§fAdministrator §c" + admin + " §fnadal backupa dla gracza §a" + player + "§f." + extra);
+        alerts(PERM_ALERTS_GRANT, PREFIX + "§fAdministrator §c" + admin + " §fnadal backupa dla gracza §a" + player + "§f." + extra);
         DiscordLog.grant(this, entry, player, admin, verifier);
     }
 
     public void announceClaim(String player, String admin, BackupEntry entry) {
         String by = (admin == null || admin.isBlank()) ? "?" : admin;
-        alerts(PREFIX + "§fGracz §a" + player + " §fodebral backup nadany przez administratora §c" + by + "§f.");
+        alerts(PERM_ALERTS_CLAIM, PREFIX + "§fGracz §a" + player + " §fodebral backup nadany przez administratora §c" + by + "§f.");
         DiscordLog.claim(this, entry, player, admin);
     }
 
@@ -162,8 +196,8 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
         String msg = PREFIX + "§eAdministrator §c" + requester + " §ewystawil backup dla gracza §a" + player
                 + " §edo weryfikacji.";
         for (Player pl : Bukkit.getOnlinePlayers()) {
-            if (pl.hasPermission(PERM_VERIFY)) sendClickable(pl, msg + " ", "§a§l[OTWORZ /backup-verify]");
-            else if (pl.hasPermission(PERM_ALERTS)) pl.sendMessage(msg);
+            if (pl.hasPermission(PERM_VERIFY_NOTIFY)) sendClickable(pl, msg + " ", "§a§l[OTWORZ /backup-verify]");
+            else if (pl.hasPermission(PERM_ALERTS_VERIFY)) pl.sendMessage(msg);
         }
         Bukkit.getConsoleSender().sendMessage(msg);
         DiscordLog.pending(this, entry, player, requester);
@@ -196,7 +230,7 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
         }
 
         if (cmd.getName().equalsIgnoreCase("nadajbackup")) {
-            if (!p.hasPermission("deathbackup.admin")) {
+            if (!p.hasPermission(PERM_GIVE)) {
                 p.sendMessage(PREFIX + "§cBrak uprawnien.");
                 return true;
             }
@@ -226,7 +260,7 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
         }
 
         // /odbierzbackup
-        if (!p.hasPermission("deathbackup.claim")) {
+        if (!p.hasPermission(PERM_CLAIM)) {
             p.sendMessage(PREFIX + "§cBrak uprawnien.");
             return true;
         }
@@ -237,7 +271,7 @@ public class DeathBackupPlugin extends JavaPlugin implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         List<String> out = new ArrayList<>();
-        if (args.length != 1 || !sender.hasPermission("deathbackup.admin")) return out;
+        if (args.length != 1 || !sender.hasPermission(PERM_GIVE)) return out;
 
         String prefix = args[0].toLowerCase(Locale.ROOT);
         for (Player pl : Bukkit.getOnlinePlayers()) {

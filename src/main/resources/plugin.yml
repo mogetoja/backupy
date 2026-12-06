@@ -6,31 +6,107 @@ description: Backup itemow i XP z ostatnich smierci graczy.
 
 commands:
   nadajbackup:
-    description: Menu backupow smierci gracza (admin)
+    description: Menu backupow smierci gracza (administracja)
     usage: /nadajbackup <gracz>
-    permission: deathbackup.admin
+    permission: komendy.backup.give
   odbierzbackup:
     description: Odbierz backup nadany przez administratora
     usage: /odbierzbackup
-    permission: deathbackup.claim
+    permission: komendy.backup.claim
   backup-verify:
     description: Weryfikacja backupow czekajacych na potwierdzenie (administracja)
     usage: /backup-verify
     permission: komendy.backup.verify
 
 permissions:
-  deathbackup.admin:
-    description: Dostep do /nadajbackup
+  komendy.backup.*:
+    description: Wszystkie uprawnienia DeathBackup
     default: op
-  deathbackup.claim:
-    description: Dostep do /odbierzbackup
+    children:
+      komendy.backup.give: true
+      komendy.backup.give.grant: true
+      komendy.backup.give.revoke: true
+      komendy.backup.give.preview: true
+      komendy.backup.claim: true
+      komendy.backup.claim.preview: true
+      komendy.backup.verify: true
+      komendy.backup.verify.approve: true
+      komendy.backup.verify.reject: true
+      komendy.backup.verify.preview: true
+      komendy.backup.verify.bypass: true
+      komendy.backup.verify.notify: true
+      komendy.backup.alerts: true
+      komendy.backup.bar: true
+      komendy.backup.record: true
+      komendy.backup.removalnotice: true
+
+  # --- /nadajbackup ---
+  komendy.backup.give:
+    description: Komenda /nadajbackup - otwarcie menu backupow gracza
+    default: op
+  komendy.backup.give.grant:
+    description: Nadawanie backupu w menu (LPM) - lub wyslanie do weryfikacji
+    default: op
+  komendy.backup.give.revoke:
+    description: Cofanie nadania backupu w menu (Shift+LPM)
+    default: op
+  komendy.backup.give.preview:
+    description: Podglad zawartosci backupu w menu /nadajbackup (PPM)
+    default: op
+
+  # --- /odbierzbackup ---
+  komendy.backup.claim:
+    description: Komenda /odbierzbackup - odbieranie nadanych backupow
     default: true
+  komendy.backup.claim.preview:
+    description: Podglad zawartosci backupu w menu /odbierzbackup (PPM)
+    default: true
+
+  # --- /backup-verify ---
   komendy.backup.verify:
-    description: Dostep do /backup-verify - potwierdzanie i odrzucanie backupow
+    description: Komenda /backup-verify - otwarcie okienka weryfikacji
+    default: op
+  komendy.backup.verify.approve:
+    description: Potwierdzanie backupow w /backup-verify (LPM)
+    default: op
+  komendy.backup.verify.reject:
+    description: Odrzucanie backupow w /backup-verify (PPM)
+    default: op
+  komendy.backup.verify.preview:
+    description: Podglad zawartosci backupu w /backup-verify (Shift+LPM)
     default: op
   komendy.backup.verify.bypass:
     description: Backupy nadawane przez te osobe nie wymagaja weryfikacji
     default: op
-  komendy.backup.alerts:
-    description: Widzi na czacie informacje o nadaniach, odbiorach i weryfikacjach backupow
+  komendy.backup.verify.notify:
+    description: Klikalne powiadomienia i przypomnienie po wejsciu o backupach do weryfikacji
     default: op
+
+  # --- powiadomienia na czacie ---
+  komendy.backup.alerts:
+    description: Wszystkie powiadomienia na czacie (nadanie, odbior, weryfikacja)
+    default: op
+    children:
+      komendy.backup.alerts.grant: true
+      komendy.backup.alerts.claim: true
+      komendy.backup.alerts.verify: true
+  komendy.backup.alerts.grant:
+    description: Widzi na czacie, ze administrator nadal backup
+    default: op
+  komendy.backup.alerts.claim:
+    description: Widzi na czacie, ze gracz odebral backup
+    default: op
+  komendy.backup.alerts.verify:
+    description: Widzi na czacie backupy wystawione do weryfikacji, potwierdzone i odrzucone
+    default: op
+
+  # --- gracz ---
+  komendy.backup.bar:
+    description: Widzi boss bar "Masz do odebrania backup"
+    default: true
+  komendy.backup.record:
+    description: Smierci tego gracza sa zapisywane jako backupy
+    default: true
+  komendy.backup.removalnotice:
+    description: Dostaje wiadomosc o usunieciu przedmiotow z ekwipunku po odebraniu backupu przez gracza
+    default: true

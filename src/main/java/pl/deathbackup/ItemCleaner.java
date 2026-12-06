@@ -129,6 +129,7 @@ public class ItemCleaner {
     }
 
     private void notifyPlayer(Player p, int amount, String owner) {
+        if (!p.hasPermission(DeathBackupPlugin.PERM_REMOVAL_NOTICE)) return;
         String who = owner == null || owner.isBlank() ? "inny gracz" : "gracz §a" + owner + "§7";
         p.sendMessage(" ");
         p.sendMessage("§8§m                                                ");

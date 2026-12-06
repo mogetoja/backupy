@@ -54,6 +54,10 @@ public class DeathListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent e) {
         Player p = e.getEntity();
+        if (!p.hasPermission(DeathBackupPlugin.PERM_RECORD)) {
+            snapshots.remove(p.getUniqueId());
+            return; // ten gracz nie ma backupow smierci
+        }
         Snapshot snap = snapshots.remove(p.getUniqueId());
 
         Map<Integer, ItemStack> items;

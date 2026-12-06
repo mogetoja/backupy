@@ -36,6 +36,10 @@ public class BarManager implements Listener {
         }
 
         boolean pending = false;
+        if (!p.hasPermission(DeathBackupPlugin.PERM_BAR)) {
+            remove(id);
+            return;
+        }
         for (BackupEntry e : plugin.manager().get(id)) {
             if (e.granted && !e.claimed) {
                 pending = true;

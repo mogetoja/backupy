@@ -57,14 +57,21 @@ public class MenuListener implements Listener {
 
     private boolean allowed(Player p, Menus.Mode mode, UUID target) {
         boolean ok = switch (mode) {
-            case ADMIN -> p.hasPermission("deathbackup.admin");
+            case ADMIN -> p.hasPermission(DeathBackupPlugin.PERM_GIVE);
             case VERIFY -> p.hasPermission(DeathBackupPlugin.PERM_VERIFY);
-            case CLAIM -> p.getUniqueId().equals(target);
+            case CLAIM -> p.getUniqueId().equals(target) && p.hasPermission(DeathBackupPlugin.PERM_CLAIM);
         };
         if (!ok) {
             Bukkit.getScheduler().runTask(plugin, p::closeInventory);
         }
         return ok;
+    }
+
+    /** Sprawdza uprawnienie do akcji w menu; bez niego wysyla komunikat. */
+    private boolean has(Player p, String perm) {
+        if (p.hasPermission(perm)) return true;
+        p.sendMessage(DeathBackupPlugin.PREFIX + "§cBrak uprawnien do tej akcji.");
+        return false;
     }
 
     // ------------------------------------------------------------ /nadajbackup i /odbierzbackup
@@ -81,6 +88,9 @@ public class MenuListener implements Listener {
         }
 
         if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {
+            String perm = h.mode == Menus.Mode.ADMIN
+                    ? DeathBackupPlugin.PERM_GIVE_PREVIEW : DeathBackupPlugin.PERM_CLAIM_PREVIEW;
+            if (!has(p, perm)) return;
             Bukkit.getScheduler().runTask(plugin,
                     () -> Menus.openPreview(plugin, p, h.target, h.targetName, h.mode, entry));
             return;
@@ -88,8 +98,10 @@ public class MenuListener implements Listener {
 
         if (h.mode == Menus.Mode.ADMIN) {
             if (click == ClickType.SHIFT_LEFT) {
+                if (!has(p, DeathBackupPlugin.PERM_GIVE_REVOKE)) return;
                 revoke(p, h.target, h.targetName, entry);
             } else if (click == ClickType.LEFT) {
+                if (!has(p, DeathBackupPlugin.PERM_GIVE_GRANT)) return;
                 grantOrRequest(p, h.target, h.targetName, entry);
             } else {
                 return;
@@ -147,12 +159,15 @@ public class MenuListener implements Listener {
         }
 
         if (click == ClickType.SHIFT_LEFT) {
+            if (!has(p, DeathBackupPlugin.PERM_VERIFY_PREVIEW)) return;
             Bukkit.getScheduler().runTask(plugin,
                     () -> Menus.openPreview(plugin, p, owner, ownerName, Menus.Mode.VERIFY, entry));
         } else if (click == ClickType.LEFT) {
+            if (!has(p, DeathBackupPlugin.PERM_VERIFY_APPROVE)) return;
             approve(p, owner, ownerName, entry);
             reopenVerify(p);
         } else if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {
+            if (!has(p, DeathBackupPlugin.PERM_VERIFY_REJECT)) return;
             reject(p, owner, ownerName, entry);
             reopenVerify(p);
         }
@@ -204,12 +219,17 @@ public class MenuListener implements Listener {
 
         switch (h.mode) {
             case VERIFY -> {
+                if (!has(p, confirm ? DeathBackupPlugin.PERM_VERIFY_APPROVE
+                        : DeathBackupPlugin.PERM_VERIFY_REJECT)) return;
                 if (confirm) approve(p, h.target, h.targetName, entry);
                 else reject(p, h.target, h.targetName, entry);
                 reopenVerify(p);
                 return;
             }
-            case ADMIN -> grantOrRequest(p, h.target, h.targetName, entry);
+            case ADMIN -> {
+                if (!has(p, DeathBackupPlugin.PERM_GIVE_GRANT)) return;
+                grantOrRequest(p, h.target, h.targetName, entry);
+            }
             case CLAIM -> plugin.manager().claim(p, entry);
         }
         Bukkit.getScheduler().runTask(plugin,
